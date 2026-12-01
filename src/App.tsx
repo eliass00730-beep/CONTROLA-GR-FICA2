@@ -98,7 +98,7 @@ function App() {
               <div><span className="workflow-number">05</span><b>Entregue</b><small>Pedido concluído</small></div>
             </div></section>
             <div className="notice"><Clock3 size={17} /><span><b>Configuração inicial:</b> os cadastros e preços serão preenchidos com base no catálogo PDF da sua gráfica, assim que você o enviar.</span></div>
-          </> : <section className="panel module-placeholder"><div className="module-symbol"><activeIcon section={active} /></div><h2>{active}</h2><p>{descriptions[active]}</p><div className="module-note"><CheckCircle2 size={18} /><span>Área criada na estrutura inicial. As funções deste módulo serão implementadas nas próximas etapas.</span></div>{active === 'Orçamentos' && <div className="calculation-types"><b>Tipos de cálculo previstos</b><div><span>Metro quadrado (m²)</span><span>Por unidade/peça</span><span>Medidas personalizadas</span><span>Por folha (A4, A3 e outros)</span><span>Fórmulas configuráveis</span></div></div>}</section>}
+          </> : <section className="panel module-placeholder"><div className="module-symbol"><ActiveIcon section={active} /></div><h2>{active}</h2><p>{descriptions[active]}</p><div className="module-note"><CheckCircle2 size={18} /><span>Área criada na estrutura inicial. As funções deste módulo serão implementadas nas próximas etapas.</span></div>{active === 'Orçamentos' && <div className="calculation-types"><b>Tipos de cálculo previstos</b><div><span>Metro quadrado (m²)</span><span>Por unidade/peça</span><span>Medidas personalizadas</span><span>Por folha (A4, A3 e outros)</span><span>Fórmulas configuráveis</span></div></div>}</section>}
           <footer>© 2026 Controla Gráfica <span>•</span> Sistema de gestão para gráfica</footer>
         </div>
       </main>
@@ -106,7 +106,7 @@ function App() {
   )
 }
 
-function activeIcon({ section }: { section: Section }) {
+function ActiveIcon({ section }: { section: Section }) {
   const item = navigation.find(n => n.label === section)
   const Icon = item?.icon ?? LayoutDashboard
   return <Icon size={27} />
