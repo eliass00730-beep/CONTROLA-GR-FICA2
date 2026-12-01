@@ -22,15 +22,16 @@ export default function QuoteCalculator() {
   const quantity = Math.max(0,Number(qty)||0)
   const variants = useMemo(()=>Array.from(new Set((product?.tiers ?? []).map(t=>t.variant).filter(Boolean) as string[])),[product])
   const matchingTiers = (product?.tiers ?? []).filter(t=>!variant || !t.variant || t.variant===variant)
-  const chosenTier = tierIndex==='' ? undefined : matchingTiers[Number(tierIndex)]
-  const exactTier = matchingTiers.find(t=>Number(t.quantity.replace(/[^0-9.]/g,''))===quantity && !t.quantity.includes('–') && !t.quantity.includes('-'))
+  const variantRequired = variants.length>0 && !variant
+  const chosenTier = variantRequired || tierIndex==='' ? undefined : matchingTiers[Number(tierIndex)]
+  const exactTier = variantRequired ? undefined : matchingTiers.find(t=>Number(t.quantity.replace(/[^0-9.]/g,''))===quantity && !t.quantity.includes('–') && !t.quantity.includes('-'))
   const catalogPrice = chosenTier ? (chosenTier.unitPrice!==undefined ? chosenTier.unitPrice*quantity : chosenTier.total) : exactTier?.total
   const area = (Math.max(0,Number(width)||0)/100)*(Math.max(0,Number(height)||0)/100)
   const customTotal = area*Math.max(0,Number(rate)||0)
   const calculated = mode==='m2' ? customTotal : mode==='custom' ? customTotal : mode==='unit' ? quantity*Math.max(0,Number(unitPrice)||0) : catalogPrice
-  const needsTier = mode==='catalog' && !exactTier && matchingTiers.some(t=>t.quantity.includes('–')||t.quantity.includes('-'))
+  const needsTier = mode==='catalog' && !variantRequired && !exactTier && matchingTiers.some(t=>t.quantity.includes('–')||t.quantity.includes('-'))
   const addLine = () => {
-    if(mode==='catalog' && !product) return
+    if(mode==='catalog' && (!product || variantRequired)) { setNotice('Selecione a variação antes de adicionar o item.'); return }
     if(calculated===undefined || calculated===null || !Number.isFinite(calculated) || calculated<=0) { setNotice('Informe uma quantidade e selecione uma faixa ou preço válido.'); return }
     const label = mode==='catalog' ? product!.name : mode==='m2' ? 'Serviço por metro quadrado' : mode==='custom' ? 'Medida personalizada' : (description.trim()||'Serviço por unidade')
     const detail = mode==='catalog' ? [quantity+' un.',variant,chosenTier?.quantity].filter(Boolean).join(' · ') : mode==='m2'||mode==='custom' ? width+' × '+height+' cm · '+area.toFixed(3)+' m²' : quantity+' unidade(s) · '+money(Number(unitPrice))
@@ -53,6 +54,7 @@ export default function QuoteCalculator() {
         <label className="quote-field"><span>Quantidade</span><input type="number" min="1" step="1" value={qty} onChange={e=>{setQty(e.target.value);setTierIndex('')}}/></label>
         {variants.length>0 && <label className="quote-field"><span>Variação</span><select value={variant} onChange={e=>{setVariant(e.target.value);setTierIndex('')}}><option value="">Selecione (se aplicável)</option>{variants.map(v=><option key={v}>{v}</option>)}</select></label>}
         {needsTier && <label className="quote-field quote-wide"><span>Faixa de preço do catálogo</span><select value={tierIndex} onChange={e=>setTierIndex(e.target.value)}><option value="">Selecione a faixa correspondente</option>{matchingTiers.map((t,i)=><option value={i} key={i}>{t.variant ? t.variant+' · ' : ''}{t.quantity} — {money(t.total ?? 0)}{t.unitPrice!==undefined?' por unidade':''}</option>)}</select></label>}
+        {variantRequired && <div className="quote-warning quote-wide"><Info size={15}/><span>Selecione uma variação para consultar o preço correto.</span></div>}
         {product?.size && <div className="quote-hint quote-wide"><Info size={15}/><span>Especificação do catálogo: {product.size}{product.specs?.length? ' · '+product.specs.join(' · '):''}</span></div>}
         {product?.review && <div className="quote-warning quote-wide"><Info size={15}/><span>Atenção: {product.review} Confira antes de fechar o orçamento.</span></div>}
       </div> : <div className="quote-fields">
