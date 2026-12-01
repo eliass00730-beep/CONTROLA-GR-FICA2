@@ -100,7 +100,7 @@ function App() {
               <div><span className="workflow-number">05</span><b>Entregue</b><small>Pedido concluído</small></div>
             </div></section>
             <div className="notice"><Clock3 size={17} /><span><b>Configuração inicial:</b> catálogo recebido: os produtos e preços identificados estão organizados na área de Produtos e materiais.</span></div>
-          </> : active === 'Orçamentos' ? <QuoteCalculator /> : active === 'Produtos e materiais' ? <CatalogView /> : <section className="panel module-placeholder"><div className="module-symbol"><ActiveIcon section={active} /></div><h2>{active}</h2><p>{descriptions[active]}</p><div className="module-note"><CheckCircle2 size={18} /><span>Área criada na estrutura inicial. As funções deste módulo serão implementadas nas próximas etapas.</span></div>{active === 'Orçamentos' && <div className="calculation-types"><b>Tipos de cálculo previstos</b><div><span>Metro quadrado (m²)</span><span>Por unidade/peça</span><span>Medidas personalizadas</span><span>Por folha (A4, A3 e outros)</span><span>Fórmulas configuráveis</span></div></div>}</section>}
+          </> : active === 'Orçamentos' ? <QuoteCalculator /> : active === 'Produtos e materiais' ? <CatalogView /> : <section className="panel module-placeholder"><div className="module-symbol"><ActiveIcon section={active} /></div><h2>{active}</h2><p>{descriptions[active]}</p><div className="module-note"><CheckCircle2 size={18} /><span>Área criada na estrutura inicial. As funções deste módulo serão implementadas nas próximas etapas.</span></div></section>}
           <footer>© 2026 Controla Gráfica <span>•</span> Sistema de gestão para gráfica</footer>
         </div>
       </main>
