@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { catalogProducts } from '../data/catalogo'
-import { Plus, Search, Pencil, Trash2, ClipboardList, Package, Wallet, ShoppingCart, Settings, MessageCircle, ExternalLink, CheckCircle2 } from 'lucide-react'
+import { Plus, Search, Trash2, ClipboardList, Package, Wallet, ShoppingCart, MessageCircle, ExternalLink, CheckCircle2 } from 'lucide-react'
 
 type Client = { id:string; name:string; phone:string; email:string; document:string; notes:string; createdAt:string }
 type Product = { id:string; name:string; category:string; price:number; unit:string; stock:number; createdAt:string }
