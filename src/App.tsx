@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { catalogProducts, catalogReviewNotes } from './data/catalogo'
 import {
   LayoutDashboard, Calculator, ClipboardList, Package, Users,
   Wallet, ShoppingCart, MessageCircle, Settings, Search,
@@ -97,13 +98,30 @@ function App() {
               <div><span className="workflow-number">04</span><b>Pronto</b><small>Aguardando retirada</small></div><ChevronRight />
               <div><span className="workflow-number">05</span><b>Entregue</b><small>Pedido concluído</small></div>
             </div></section>
-            <div className="notice"><Clock3 size={17} /><span><b>Configuração inicial:</b> os cadastros e preços serão preenchidos com base no catálogo PDF da sua gráfica, assim que você o enviar.</span></div>
-          </> : <section className="panel module-placeholder"><div className="module-symbol"><ActiveIcon section={active} /></div><h2>{active}</h2><p>{descriptions[active]}</p><div className="module-note"><CheckCircle2 size={18} /><span>Área criada na estrutura inicial. As funções deste módulo serão implementadas nas próximas etapas.</span></div>{active === 'Orçamentos' && <div className="calculation-types"><b>Tipos de cálculo previstos</b><div><span>Metro quadrado (m²)</span><span>Por unidade/peça</span><span>Medidas personalizadas</span><span>Por folha (A4, A3 e outros)</span><span>Fórmulas configuráveis</span></div></div>}</section>}
+            <div className="notice"><Clock3 size={17} /><span><b>Configuração inicial:</b> catálogo recebido: os produtos e preços identificados estão organizados na área de Produtos e materiais.</span></div>
+          </> : active === 'Produtos e materiais' ? <CatalogView /> : <section className="panel module-placeholder"><div className="module-symbol"><ActiveIcon section={active} /></div><h2>{active}</h2><p>{descriptions[active]}</p><div className="module-note"><CheckCircle2 size={18} /><span>Área criada na estrutura inicial. As funções deste módulo serão implementadas nas próximas etapas.</span></div>{active === 'Orçamentos' && <div className="calculation-types"><b>Tipos de cálculo previstos</b><div><span>Metro quadrado (m²)</span><span>Por unidade/peça</span><span>Medidas personalizadas</span><span>Por folha (A4, A3 e outros)</span><span>Fórmulas configuráveis</span></div></div>}</section>}
           <footer>© 2026 Controla Gráfica <span>•</span> Sistema de gestão para gráfica</footer>
         </div>
       </main>
     </div>
   )
+}
+
+
+function CatalogView() {
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('Todas')
+  const categories = useMemo(() => ['Todas', ...Array.from(new Set(catalogProducts.map(p => p.category)))], [])
+  const filtered = catalogProducts.filter(p => (category === 'Todas' || p.category === category) && (p.name.toLowerCase().includes(search.toLowerCase()) || p.category.toLowerCase().includes(search.toLowerCase())))
+  const money = (value: number | null) => value === null ? 'A confirmar' : value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  return <div className="catalog-view">
+    <section className="panel catalog-intro"><div><div className="eyebrow">CATÁLOGO IMPORTADO</div><h2>Produtos e serviços da gráfica</h2><p>{catalogProducts.length} produtos identificados no PDF. Consulte os valores e as observações de conferência.</p></div><div className="catalog-count"><strong>{catalogProducts.length}</strong><span>itens cadastrados</span></div></section>
+    <section className="panel catalog-list"><div className="catalog-toolbar"><div className="catalog-search"><Search size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar produto ou serviço..." /></div><select value={category} onChange={e => setCategory(e.target.value)} aria-label="Filtrar categoria">{categories.map(x => <option key={x}>{x}</option>)}</select></div>
+    <div className="catalog-table-wrap"><table className="catalog-table"><thead><tr><th>Produto / serviço</th><th>Tipo de cálculo</th><th>Especificação</th><th>Preço / faixa</th><th>Origem</th></tr></thead><tbody>
+    {filtered.map(p => <tr key={p.name}><td><b>{p.name}</b><small>{p.category}</small>{p.review && <em>Revisar informação</em>}</td><td>{p.calculation === 'quantity' ? 'Por quantidade' : p.calculation === 'meter' ? 'Por metro' : p.calculation === 'sheet' ? 'Por folha' : 'Por serviço'}</td><td>{p.size || '—'}{p.specs?.map(x => <small key={x}>{x}</small>)}</td><td><div className="catalog-prices">{p.tiers.slice(0,3).map((t,i) => <span key={i}>{t.variant ? t.variant + ' · ' : ''}{t.quantity}: <b>{money(t.total)}</b></span>)}{p.tiers.length > 3 && <small>+ {p.tiers.length - 3} faixas</small>}</div></td><td>p. {p.page}</td></tr>)}
+    {filtered.length===0 && <tr><td colSpan={5} className="catalog-empty">Nenhum item encontrado.</td></tr>}</tbody></table></div></section>
+    <section className="panel catalog-warnings"><h3><FileText size={17}/> Pontos para conferir no catálogo</h3><ul>{catalogReviewNotes.map((note,i)=><li key={i}>{note}</li>)}</ul></section>
+  </div>
 }
 
 function ActiveIcon({ section }: { section: Section }) {
