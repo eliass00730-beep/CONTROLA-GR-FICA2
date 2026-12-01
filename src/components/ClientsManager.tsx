@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Search, Pencil, Trash2, X, Users, Phone, Mail } from 'lucide-react'
+import { Plus, Search, Pencil, Trash2, X, Users } from 'lucide-react'
 
 type Client = { id: string; name: string; phone: string; email: string; document: string; notes: string; createdAt: string }
 const STORAGE_KEY = 'controla-grafica:clients:v1'
